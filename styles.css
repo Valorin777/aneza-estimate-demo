@@ -126,7 +126,9 @@ input[type=file]::file-selector-button { border: 1px solid #9cb3a6; border-radiu
 .estimate-attachment { margin: 2px 0 12px; color: var(--receipt-muted); font-size: .79rem; overflow-wrap: anywhere; }
 .receipt-total { border-top: 1px dashed #6d9a83; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 10px; padding-top: 18px; margin-top: 4px; }
 .receipt-total span { color: var(--receipt-muted); font-size: .92rem; }
-.receipt-total strong { font-size: clamp(1.95rem, 4.5vw, 3.4rem); letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; }
+.receipt-roll { position: relative; perspective: 270px; overflow: clip; padding: 3px 4px; margin: -3px -4px; }
+.receipt-total strong, #previous-amount { display: block; font-size: clamp(1.95rem, 4.5vw, 3.4rem); font-weight: 700; letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#previous-amount { position: absolute; inset: 3px 4px auto; color: #d3ead5; text-align: right; opacity: 0; pointer-events: none; }
 .primary { width: 100%; min-height: 48px; margin-top: 18px; border: 1px solid #abdbb8; border-radius: 7px; color: #163c30; background: #cbefd0; font-weight: 700; }
 .primary:not(:disabled):hover { background: #e2f6e5; }
 .primary:disabled { color: #fff; background: #547365; border-color: #7d9e8d; }

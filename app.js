@@ -88,19 +88,64 @@ function updateSend() {
   button.textContent = state.sending ? 'Отправляем…' : sent ? 'Смета отправлена' : 'Отправить смету';
 }
 
+const receiptMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const totalDisplay = byId('estimate-total');
+const previousAmount = byId('previous-amount');
+const lineItems = byId('quote-lines');
+let printedAmount;
+
+function stopReceiptMotion() {
+  for (const element of [previousAmount, totalDisplay, ...lineItems.children]) {
+    element.getAnimations().forEach(animation => animation.cancel());
+  }
+  previousAmount.textContent = '';
+}
+
+function printReceipt(amount) {
+  stopReceiptMotion();
+  if (!amount || amount === printedAmount) return;
+  const previous = printedAmount;
+  printedAmount = amount;
+  totalDisplay.dataset.quoteMotion = 'printed';
+  if (receiptMotion.matches || !previous) return;
+  const timing = { duration: 540, easing: 'cubic-bezier(.14,.83,.3,1)' };
+  previousAmount.textContent = previous;
+  previousAmount.animate([
+    { transform: 'translateY(0) rotateX(0deg)', opacity: .8 },
+    { transform: 'translateY(-28px) rotateX(41deg)', opacity: 0 },
+  ], timing);
+  totalDisplay.animate([
+    { transform: 'translateY(22px) rotateX(-54deg)', opacity: 0 },
+    { transform: 'translateY(-2px) rotateX(2deg)', opacity: 1, offset: .78 },
+    { transform: 'none', opacity: 1 },
+  ], timing);
+  [...lineItems.children].forEach((line, index) => {
+    line.animate([
+      { clipPath: 'inset(0 100% 0 0)', opacity: .35 },
+      { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+    ], { duration: 440, delay: index * 75, fill: 'backwards', easing: 'cubic-bezier(.22,.74,.36,1)' });
+  });
+}
+
+receiptMotion.addEventListener('change', ({ matches }) => {
+  if (matches) stopReceiptMotion();
+});
+
 function renderQuote() {
   const quote = state.quote;
   byId('estimate-version').textContent = state.tariffs ? `Версия ${quote?.version ?? state.tariffs.version}` : 'Тарифы загружаются';
-  byId('estimate-total').textContent = quote ? formatRubles(quote.total) : '—';
-  const lines = byId('quote-lines');
-  lines.replaceChildren();
+  const amount = quote ? formatRubles(quote.total) : null;
+  totalDisplay.textContent = amount ?? '—';
+  if (!amount) delete totalDisplay.dataset.quoteMotion;
+  lineItems.replaceChildren();
   if (quote) {
     for (const { label, amount } of quote.lines) {
       const line = node('div', '', 'quote-line');
       line.append(node('dt', label), node('dd', formatRubles(amount)));
-      lines.append(line);
+      lineItems.append(line);
     }
   }
+  printReceipt(amount);
   const attached = byId('estimate-attachment');
   attached.hidden = !state.photo;
   attached.textContent = state.photo ? `Фото: ${state.photo.payload.name}` : '';
